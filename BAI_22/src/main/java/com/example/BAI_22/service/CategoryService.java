@@ -1,25 +1,23 @@
 package com.example.BAI_22.service;
 
 import com.example.BAI_22.model.Category;
+import com.example.BAI_22.repository.CategoryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+
 import java.util.List;
 
 @Service
 public class CategoryService {
-    private List<Category> listCategory = new ArrayList<>();
-
-    public CategoryService() {
-        // Tạo dữ liệu giả
-        listCategory.add(new Category(1, "Điện thoại"));
-        listCategory.add(new Category(2, "Laptop"));
-    }
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     public List<Category> getAll() {
-        return listCategory;
+        return categoryRepository.findAll();
     }
 
-    public Category get(int id) {
-        return listCategory.stream().filter(c -> c.getId() == id).findFirst().orElse(null);
+    // Nếu bạn muốn tạo hàm thêm danh mục
+    public void add(Category category) {
+        categoryRepository.save(category);
     }
 }

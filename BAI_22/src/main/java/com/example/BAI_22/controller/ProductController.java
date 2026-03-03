@@ -20,14 +20,12 @@ public class ProductController {
     @Autowired
     private CategoryService categoryService;
 
-    // Hiển thị danh sách
     @GetMapping("")
     public String index(Model model) {
         model.addAttribute("listproduct", productService.getAll());
         return "product/products";
     }
 
-    // Hiển thị form thêm mới
     @GetMapping("/create")
     public String create(Model model) {
         model.addAttribute("product", new Product());
@@ -35,26 +33,25 @@ public class ProductController {
         return "product/create";
     }
 
-    // Xử lý thêm mới (Validation + Upload ảnh)
     @PostMapping("/create")
     public String create(@Valid Product newProduct,
                          BindingResult result,
                          @RequestParam("imageProduct") MultipartFile imageProduct,
                          Model model) {
         if (result.hasErrors()) {
-            model.addAttribute("product", newProduct);
             model.addAttribute("categories", categoryService.getAll());
             return "product/create";
         }
 
+        // BƯỚC 1: Xử lý ảnh trước để lấy tên file gán vào newProduct
         productService.updateImage(newProduct, imageProduct);
+
+        // BƯỚC 2: Sau khi có tên ảnh mới lưu vào Database
         productService.add(newProduct);
+
         return "redirect:/products";
     }
 
-    // --- PHẦN BỔ SUNG QUAN TRỌNG ---
-
-    // 1. Hiển thị form sửa (GET) - Bạn đang thiếu hàm này
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable int id, Model model) {
         Product product = productService.get(id);
@@ -66,7 +63,6 @@ public class ProductController {
         return "product/edit";
     }
 
-    // 2. Xử lý Edit (POST)
     @PostMapping("/edit")
     public String editProduct(@Valid Product editProduct,
                               BindingResult result,
@@ -77,13 +73,19 @@ public class ProductController {
             return "product/edit";
         }
 
-        // Cập nhật ảnh và thông tin
-        productService.updateImage(editProduct, imageProduct);
+        // BƯỚC 1: Lấy thông tin cũ để giữ lại tên ảnh cũ nếu không chọn ảnh mới
+        Product existingProduct = productService.get(editProduct.getId());
+        if (imageProduct.isEmpty()) {
+            editProduct.setImage(existingProduct.getImage());
+        } else {
+            productService.updateImage(editProduct, imageProduct);
+        }
+
+        // BƯỚC 2: Cập nhật Database
         productService.update(editProduct);
         return "redirect:/products";
     }
 
-    // 3. Xử lý Xóa (Đã sửa lại gọi đúng hàm deleteById)
     @GetMapping("/delete/{id}")
     public String deleteProduct(@PathVariable int id) {
         productService.deleteById(id);
