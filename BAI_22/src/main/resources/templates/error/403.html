@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Từ chối truy cập</title>
+</head>
+<body>
+<div layout:fragment="content" class="container text-center mt-5">
+
+    <div class="alert alert-danger" role="alert">
+        <h1 class="display-1 fw-bold">403</h1>
+        <h2>BẠN KHÔNG CÓ QUYỀN TRUY CẬP!</h2>
+        <p class="mt-3">Tài khoản của bạn không được cấp quyền để thực hiện chức năng này.</p>
+        <hr>
+        <p class="mb-0">Vui lòng đăng nhập bằng tài khoản ADMIN hoặc quay lại trang chủ.</p>
+    </div>
+
+    <a th:href="@{/products}" class="btn btn-primary mt-3">Quay lại danh sách sản phẩm</a>
+
+</div>
+</body>
+</html>
