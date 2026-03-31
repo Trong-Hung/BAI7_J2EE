@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Giỏ hàng của bạn</title></head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4">Giỏ Hàng Của Bạn</h2>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+        <tr>
+            <th>Tên Sản Phẩm</th>
+            <th>Giá</th>
+            <th>Số Lượng</th>
+            <th>Thành Tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${cartItems}">
+            <td th:text="${item.name}"></td>
+            <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></td>
+            <td th:text="${item.quantity}"></td>
+            <td class="text-danger fw-bold" th:text="${#numbers.formatDecimal(item.getSubTotal(), 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+        </tr>
+        </tbody>
+    </table>
+    <h3 class="text-end text-danger mb-5">Tổng cộng: <span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')}"></span> VNĐ</h3>
+
+    <h4>Thông tin giao hàng (Checkout)</h4>
+    <form th:action="@{/cart/checkout}" method="post" class="bg-light p-4 rounded mt-3 shadow-sm">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Họ và tên người nhận</label>
+            <input type="text" name="customerName" class="form-control" required placeholder="Nhập họ tên...">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Địa chỉ giao hàng</label>
+            <input type="text" name="address" class="form-control" required placeholder="Nhập địa chỉ nhận hàng...">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Số điện thoại</label>
+            <input type="text" name="phone" class="form-control" required placeholder="Nhập số điện thoại...">
+        </div>
+        <div class="text-end mt-4">
+            <a href="/products" class="btn btn-secondary me-2">Tiếp tục mua sắm</a>
+            <button type="submit" class="btn btn-success btn-lg">Xác nhận Đặt Hàng</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

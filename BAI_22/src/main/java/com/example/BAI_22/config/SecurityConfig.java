@@ -37,21 +37,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
-                        // Cho phép cả USER và ADMIN xem danh sách sản phẩm
                         .requestMatchers("/products").hasAnyRole("USER", "ADMIN")
-                        // Yêu cầu quyền ADMIN cho các thao tác Thêm, Sửa, Xóa
+                        // MỞ KHÓA CHO GIỎ HÀNG: Ai cũng được vào giỏ hàng
+                        .requestMatchers("/cart/**").permitAll()
                         .requestMatchers("/products/create", "/products/edit/**", "/products/delete/**").hasRole("ADMIN")
-                        // Các yêu cầu khác đều phải đăng nhập
                         .anyRequest().authenticated()
                 )
-                // SỬA LẠI ĐOẠN NÀY: Chuyển hướng thẳng đến /products sau khi đăng nhập thành công
-                .formLogin(form -> form
-                        .defaultSuccessUrl("/products", true)
-                        .permitAll()
-                )
-                // Cấu hình đăng xuất
+                .formLogin(form -> form.defaultSuccessUrl("/products", true).permitAll())
                 .logout(logout -> logout.permitAll());
-
         return http.build();
     }
 }
